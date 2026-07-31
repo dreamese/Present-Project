@@ -1,0 +1,957 @@
+/* ========================= */
+/*          FONTS            */
+/* ========================= */
+
+@font-face{
+  font-family:"Play";
+  src:url("Fonts/Playfair.ttf");
+}
+
+@font-face{
+  font-family:"Avo";
+  src:url("Fonts/UTM_Avo.ttf");
+}
+
+/* ========================= */
+/*          RESET            */
+/* ========================= */
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  background:#000;
+  font-family:"Avo", sans-serif;
+  height:100vh;
+  overflow:hidden;
+}
+
+/* ========================= */
+/*           BOOK            */
+/* ========================= */
+
+.book{
+  width:100%;
+  height:100%;
+  position:relative;
+  perspective:2600px;
+  perspective-origin:48% 50%;
+  transform-style:preserve-3d;
+  isolation:isolate;
+  overscroll-behavior:none;
+  touch-action:pan-y;
+}
+
+/* ========================= */
+/*      PAPER FLIP PAGE      */
+/* ========================= */
+
+.page{
+  --turn-duration:1100ms;
+  position:absolute;
+  inset:0;
+  padding:40px;
+  transform-origin:0% 50%;
+  transform-style:preserve-3d;
+  transform:translate3d(0,0,0) rotateY(0deg);
+  transition:
+    transform var(--turn-duration) cubic-bezier(.22,.72,.18,1),
+    filter var(--turn-duration) ease;
+  backface-visibility:visible;
+  will-change:transform;
+  pointer-events:none;
+}
+
+.page.is-current{
+  pointer-events:auto;
+}
+
+/* Mặt sau sáng nhẹ để khi lật không còn cảm giác một mặt phẳng biến mất. */
+.page::before{
+  content:"";
+  position:absolute;
+  inset:40px;
+  z-index:0;
+  border-radius:15px;
+  background:
+    linear-gradient(90deg,
+      rgba(34,34,34,.98) 0%,
+      rgba(245,243,236,.98) 7%,
+      rgba(224,220,210,.98) 100%);
+  box-shadow:
+    18px 0 45px rgba(0,0,0,.28),
+    inset 12px 0 24px rgba(0,0,0,.12),
+    inset -2px 0 2px rgba(255,255,255,.45);
+  transform:rotateY(180deg) translateZ(1px);
+  backface-visibility:hidden;
+  pointer-events:none;
+}
+
+/* Bóng chạy dọc mép giấy, tạo cảm giác tờ giấy đang cong. */
+.page::after{
+  content:"";
+  position:absolute;
+  top:40px;
+  right:40px;
+  bottom:40px;
+  width:min(12vw,170px);
+  z-index:3;
+  border-radius:0 15px 15px 0;
+  background:linear-gradient(90deg,
+    rgba(0,0,0,0) 0%,
+    rgba(0,0,0,.08) 48%,
+    rgba(255,255,255,.18) 76%,
+    rgba(0,0,0,.34) 100%);
+  opacity:0;
+  transform:translateZ(4px) scaleX(.15);
+  transform-origin:right center;
+  transition:
+    opacity calc(var(--turn-duration) * .28) ease,
+    transform var(--turn-duration) cubic-bezier(.22,.72,.18,1);
+  pointer-events:none;
+}
+
+.page > *{
+  position:relative;
+  z-index:1;
+  backface-visibility:hidden;
+}
+
+.page.is-turning::after{
+  opacity:1;
+  transform:translateZ(4px) scaleX(1);
+}
+
+.page.is-turning .frame{
+  animation:paper-flex var(--turn-duration) cubic-bezier(.22,.72,.18,1);
+}
+
+.page.turn-backward .frame{
+  animation-direction:reverse;
+}
+
+.page.flipped{
+  transform:translate3d(-1.2%,0,-2px) rotateY(-179.4deg);
+  filter:brightness(.88);
+}
+
+.book.no-page-transition .page,
+.book.no-page-transition .page::after{
+  transition:none !important;
+}
+
+@keyframes paper-flex{
+  0%{
+    border-radius:15px;
+    box-shadow:0 0 0 rgba(0,0,0,0);
+  }
+  35%{
+    border-radius:15px 28px 28px 15px;
+    box-shadow:18px 0 42px rgba(0,0,0,.28);
+  }
+  58%{
+    border-radius:15px 42px 42px 15px;
+    box-shadow:30px 0 70px rgba(0,0,0,.4);
+  }
+  100%{
+    border-radius:15px;
+    box-shadow:0 0 0 rgba(0,0,0,0);
+  }
+}
+
+/* ========================= */
+/*          FRAME            */
+/* ========================= */
+
+.frame{
+  width:100%;
+  height:100%;
+  border-radius:15px;
+  overflow:hidden;
+  position:relative;
+  background:#111;
+  padding:10px;
+}
+
+/* ========================= */
+/*         COMMON IMG        */
+/* ========================= */
+
+.img{
+  width:100%;
+  height:100%;
+  background-size:cover;
+  background-position:center;
+  border-radius:30px;
+}
+
+/* ========================= */
+/*        TEXTBOX            */
+/* ========================= */
+
+.textbox{
+  padding:40px;
+  border-radius:30px;
+  line-height:1.7;
+}
+
+.textbox.white{
+  background:rgba(255,255,255,.25);
+}
+
+.textbox.yellow{
+  background:rgba(234,190,90,.5);
+}
+
+/* ================================================= */
+/* ================== LAYOUT 1 ===================== */
+/* COVER                                            */
+/* ================================================= */
+
+.cover{
+  background:
+    radial-gradient(circle at center,
+    #151515 0%,
+    #0a0a0a 65%,
+    #000 100%);
+  color:#fff;
+}
+
+/* ========================= */
+/*        CENTER TEXT        */
+/* ========================= */
+
+.center-content{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  text-align:center;
+  width:100%;
+}
+
+.title{
+  font-family:"Play";
+  font-size:50px;
+  color: #fff;
+  letter-spacing:2px;
+  font-weight:400;
+}
+
+.subtitle{
+  margin-top:20px;
+  font-size:15px;
+  opacity:.7;
+}
+
+/* ========================= */
+/*           BRAND           */
+/* ========================= */
+
+.studio{
+  font-family:"Play";
+  font-size:18px;
+  letter-spacing:0px;
+  font-weight:400;
+  color: #caa15a;
+}
+
+.brand{
+  position:absolute;
+  bottom:30px;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  align-items:center;
+  gap:12px;
+  color:#caa15a;
+  font-size:14px;
+}
+
+.brand img{
+  height:30px;
+}
+
+/* ================================================= */
+/* ================== LAYOUT 2 ===================== */
+/* CHAPTER - Blur background + center text           */
+/* ================================================= */
+
+.chapter{
+  background:url("") center/cover no-repeat;
+  color:#000000;
+}
+
+.chapter::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:#1c1c1c;
+}
+
+.chapter .center-content{
+  position:relative;
+  z-index:2;
+}
+
+.chapter h1{
+  font-family:"Play";
+  font-size:50px;
+  color: #fff;
+  margin:10px 0;
+}
+
+.chapter-small{
+  font-family: "Avo";
+  color:#caa15a;
+  letter-spacing:2px;
+  font-size: 15px;
+}
+
+.chapter-sub{
+  font-family: "Avo";
+  color:#ffffff;
+  letter-spacing:2px;
+  font-size: 18px;
+}
+
+/* ================================================= */
+/* ================== LAYOUT 3 ===================== */
+/* Triết lý overlay trắng                           */
+/* ================================================= */
+
+.image{
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+}
+
+/* ========================= */
+/*         TEXT BOX          */
+/* ========================= */
+
+.textbox{
+  position:absolute;
+  bottom:40px;
+  right:60px;
+  padding:15px;
+  max-width:400px;
+}
+
+.textbox.white{
+  background:rgba(174, 174, 174, 0.85);
+  color:#000;
+  border-radius: 15px;
+}
+
+.textbox h3{
+  font-family:"Play";
+  font-size: 12pt;
+  color: #795c2a;
+  letter-spacing: 2px;
+  margin-bottom:8px;
+}
+
+.textbox .p3{
+  font-family:"Avo";
+  font-size: 9pt;
+  color: #000000;
+  line-height: 12pt;
+  margin-bottom:5pt;
+  }
+
+/* ================================================= */
+/* ================== LAYOUT 4 ===================== */
+/* Text + Image + overlay vàng                      */
+/* ================================================= */
+
+.split{
+  display:flex;
+  width:100%;
+  height:100%;
+  background:#151515; /* nền tổng thể */
+}
+
+.half{
+  width:50%;
+  height:100%;
+  position:relative;
+}
+
+.image-half{
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+}
+
+
+
+.layout-4-page .frame{
+  padding: 0;
+}
+
+.layout-4-page .image{
+  border-radius: 15px 0 0 15px;
+}
+
+/* TEXT SIDE */
+
+.text-half{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:60px;
+}
+
+.text-inner{
+  max-width:420px;
+  line-height:1.7;
+  position:relative;
+  padding:40px;
+}
+
+.text-inner.center{
+  text-align:center;
+}
+
+.layout-4-page .text-inner p{
+  font-family:"Avo";
+  font-size: 9pt;
+  color: #000000;
+  line-height: 12pt;
+  margin-bottom:5pt;
+  text-align: justify;
+  text-justify: inter-word;
+}
+
+/* overlay vàng chỉ ôm text */
+
+.text-half.yellow .text-inner{
+  background:rgba(234,190,90,.45);
+}
+
+/* ================================================= */
+/* ================== LAYOUT 6 ===================== */
+/* Image + Text None Overlay                         */
+/* ================================================= */
+
+/* bỏ padding frame riêng cho trang này */
+.page-6 .frame{
+  padding:0;
+}
+
+/* grid 2 cột */
+.layout-6{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  height:100%;
+}
+
+/* bên trái text */
+.layout-6 .text-side{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#eee;
+  padding:60px;
+}
+
+/* nội dung text */
+.layout-6 .text-inner{
+  max-width:420px;
+  line-height:1.7;
+  text-align:center;
+}
+
+/* bên phải image */
+.layout-6 .image-side{
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+}
+
+/* bo góc chuẩn khung */
+.layout-6 .text-side{
+  border-radius:15px 0 0 15px;
+}
+
+.layout-6 .image-side{
+  border-radius:0 15px 15px 0;
+}
+
+/* ================================================= */
+/* ================== LAYOUT 7 ===================== */
+/* 3 images: 2 trái, 1 phải                         */
+/* ================================================= */
+
+.layout-7{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  height:100%;
+}
+
+/* cột trái chia 2 */
+.layout-7-left{
+  display:grid;
+  grid-template-rows:repeat(2, 1fr);
+  gap:10px;
+}
+
+/* TẤT CẢ Ô HÌNH */
+.layout-7 .img{
+  border-radius:15px;
+  overflow:hidden;
+}
+
+/* ================================================= */
+/* ================== LAYOUT 8 ===================== */
+/* 2 images chia đôi                                */
+/* ================================================= */
+
+.layout-8{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  height:100%;
+  border-radius: 15px;
+}
+.layout-8 .img{
+  border-radius:15px;
+  overflow:hidden;
+}
+
+/* ================================================= */
+/* ================== LAYOUT 9 ===================== */
+/* 3 cột: image - overlay text - image              */
+/* ================================================= */
+
+.page-9 .frame{
+  padding:0;
+}
+
+.layout-9{
+  display:grid;
+  grid-template-columns:35% 30% 35%;
+  height:100%;
+  gap:10px;
+}
+
+/* 2 ảnh 2 bên */
+.layout-9-left,
+.layout-9-right{
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+  border-radius:15px;
+}
+
+/* TEXT CENTER */
+.layout-9-center{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:15px;
+  overflow:hidden;
+}
+
+/* overlay vàng 50% */
+.layout-9-center::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:rgba(234,190,90,.5);
+}
+
+/* nội dung text */
+.layout-9-text{
+  position:relative;
+  z-index:2;
+  padding:40px;
+  color:#fff;
+  line-height:1.7;
+  font-size:9pt;
+}
+
+.layout-9-text p{
+  font-size: 9pt;
+  color: #eee;
+  margin-bottom:12px;
+}
+
+.layout-9-text .english{
+  font-style:italic;
+}
+
+/* ================================================= */
+/* ================== LAYOUT 10 ==================== */
+/* 2 cột: trái 4 hình grid, phải textbox vàng       */
+/* ================================================= */
+
+.layout-10{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  height:100%;
+}
+
+.layout-10-left{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  grid-template-rows:1fr 1fr;
+  gap:10px;
+  overflow:hidden;
+}
+
+/* BO GÓC 4 ẢNH */
+
+.layout-10-left .img:nth-child(1){
+  border-radius:15px 0 0 0;   /* trên trái */
+}
+
+.layout-10-left .img:nth-child(2){
+  border-radius:0 15px 0 0;   /* trên phải */
+}
+
+.layout-10-left .img:nth-child(3){
+  border-radius:0 0 0 15px;   /* dưới trái */
+}
+
+.layout-10-left .img:nth-child(4){
+  border-radius:0 0 15px 0;   /* dưới phải */
+}
+/* -----Textbox----- */
+.layout-10 .text-half{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:60px;
+}
+
+.layout-10 .text-inner{
+  max-width:420px;
+  padding:40px;
+  background:rgba(234,190,90,.45);
+  border-radius:0px;
+}
+
+.layout-10 .text-inner p{
+  font-family:"Avo";
+  font-size:9pt;
+  line-height:12pt;
+  text-align:justify;
+}
+
+/* ================================================= */
+/* ================== LAYOUT 11 ==================== */
+/* 2 cột: trái 3 hình, phải 1 hình lớn              */
+/* ================================================= */
+
+.layout-11{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  height:100%;
+}
+
+.layout-11-left{
+  display:grid;
+  grid-template-rows:1fr 1fr 1fr;
+  gap:10px;
+}
+/* ===== BO GÓC LAYOUT 11 ===== */
+
+/* Hình trên cùng bên trái */
+.layout-11-left .img:nth-child(1){
+  border-radius:15px 0 0 0;
+}
+
+/* Hình giữa bên trái */
+.layout-11-left .img:nth-child(2){
+  border-radius:0 0 0 0;
+}
+
+/* Hình dưới cùng bên trái */
+.layout-11-left .img:nth-child(3){
+  border-radius:0 0 0 15px;
+}
+
+/* Hình lớn bên phải */
+.layout-11 > .img{
+  border-radius:0 15px 15px 0;
+}
+
+/* ================================================= */
+/* ================== LAYOUT 12 ==================== */
+/* Theo mô tả mới phức tạp                          */
+/* ================================================= */
+
+.layout-12{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  height:100%;
+}
+
+.layout-12-right{
+  display:grid;
+  grid-template-rows:2fr 1fr;
+  gap:10px;
+}
+
+.layout-12-top{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+.layout-12 .textbox{
+  position:relative;
+  bottom:auto;
+  right:auto;
+}
+
+.layout-12-top .textbox{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:40px;
+
+  background: rgba(234,190,90,0.5);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-radius:15px;
+}
+
+.layout-12 .img{
+  border-radius:15px;
+  overflow:hidden;
+}
+
+.layout-12 .textbox h3{
+  font-family:"Play";
+  font-size:12pt;
+  color: #ffe0a9;
+  line-height:12pt;
+  text-align:left;
+  margin-bottom: 10pt;
+}
+
+.layout-12 .textbox p{
+  font-family:"Avo";
+  font-size:9pt;
+  color: #fff;
+  line-height:12pt;
+  text-align:left;
+  margin-bottom: 5pt;
+}
+
+/* ================================================= */
+/* ================== LAYOUT 13 ==================== */
+/* Trái 1 dọc lớn, phải 3 ngang                     */
+/* ================================================= */
+
+.layout-13{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  height:100%;
+}
+
+.layout-13-right{
+  display:grid;
+  grid-template-rows:1fr 1fr 1fr;
+  gap:10px;
+}
+
+/* ================================================= */
+/* ================== LAYOUT 14 ==================== */
+/* END PAGE                                         */
+/* ================================================= */
+
+.end-page{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  text-align:center;
+}
+
+.end-page h1{
+  font-family:"Play";
+  font-size:60px;
+  text-align: 5px;
+}
+
+/* ========================= */
+/*       CLICK ZONE          */
+/* ========================= */
+
+.click-zone{
+  position:absolute;
+  top:0;
+  width:50%;
+  height:100%;
+  cursor:pointer;
+  z-index:50;
+}
+
+.left{ left:0; }
+.right{ right:0; }
+
+/* ============================= */
+/*         DEV PANEL             */
+/* ============================= */
+
+#dev-panel{
+  position:fixed;
+  bottom:15px;
+  left:15px;
+  z-index:9999;
+  transition:.3s ease;
+}
+
+/* ===== ICON ONLY ===== */
+
+#dev-panel.collapsed{
+  opacity:.06;              /* 6% mặc định */
+}
+
+#dev-panel.collapsed:hover{
+  opacity:1;                /* hover sáng lên */
+}
+
+/* icon 3 gạch */
+#dev-toggle{
+  font-size:20px;
+  color:#fff;
+  cursor:pointer;
+  user-select:none;
+  transition:.3s ease;
+}
+
+/* ===== EXPANDED ===== */
+
+#dev-panel.expanded{
+  opacity:1;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 14px;     /* tăng độ dày */
+  background:rgba(0,0,0,.6);
+  border-radius:12px;
+  transform:scale(1.1);  /* phóng to 110% */
+}
+
+/* Ẩn nội dung khi thu gọn */
+#dev-content{
+  display:none;
+}
+
+/* Hiện khi mở */
+#dev-panel.expanded #dev-content{
+  display:flex;
+  gap:8px;
+}
+
+/* Input + Button */
+#dev-content input{
+  width:70px;
+  padding:6px;
+  border:none;
+  outline:none;
+  border-radius:6px;
+}
+
+#dev-content button{
+  padding:6px 12px;
+  border:none;
+  background:#caa15a;
+  color:#000;
+  border-radius:6px;
+  cursor:pointer;
+}
+/* ========================= */
+/*        PAGE NUMBER        */
+/* ========================= */
+
+.page-number{
+  background:rgb(0, 0, 0);
+  padding:6px 12px;
+  border-radius:0px;
+  position:absolute;
+  bottom:20px;
+  right:30px;
+  left: auto;
+  font-size:12px;
+  font-family:"Avo";
+  color:rgba(255,255,255,.6);
+  letter-spacing:1px;
+  z-index:100;
+  pointer-events:none;
+  opacity: 1;
+}
+.page-number:hover{
+  opacity:1;
+}
+
+
+/* ========================= */
+/*      INPUT / MOBILE       */
+/* ========================= */
+
+html,
+body{
+  overscroll-behavior:none;
+}
+
+body{
+  -webkit-user-select:none;
+  user-select:none;
+}
+
+@media (max-width: 768px){
+  .page{
+    padding:12px;
+  }
+
+  .page::before{
+    inset:12px;
+    border-radius:10px;
+  }
+
+  .page::after{
+    top:12px;
+    right:12px;
+    bottom:12px;
+    border-radius:0 10px 10px 0;
+  }
+
+  .frame{
+    border-radius:10px;
+  }
+
+  .click-zone{
+    width:22%;
+  }
+
+  .page-number{
+    bottom:16px;
+    right:18px;
+    font-size:10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .page{
+    --turn-duration:320ms;
+  }
+
+  .page.is-turning .frame{
+    animation:none;
+  }
+}
